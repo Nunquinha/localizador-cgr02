@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102820">
+<title>CGR.02 | Localizador Rodoviário</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./leaflet.css">
+<link rel="stylesheet" href="./style.css">
+<script src="./leaflet.js" defer></script>
+<script src="./malha.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header><div class="mark" aria-hidden="true">02</div><div><strong>CGR.02</strong><small>Regional de Itapetininga</small></div><button id="install" hidden>Instalar app</button></header>
+<main>
+<section class="panel" aria-labelledby="title">
+<p class="eyebrow">MALHA RODOVIÁRIA</p>
+<h1 id="title">Localizador rodoviário</h1>
+<p class="intro">Busque por rodovia e km.</p>
+<form>
+<label for="road">Rodovia</label>
+<input id="road" required list="road-list" placeholder="Ex.: SP 097" autocomplete="off"><datalist id="road-list"></datalist>
+<p id="coverage" class="hint"></p>
+<label for="km">Quilômetro</label>
+<input id="km" required inputmode="decimal" placeholder="Ex.: 12,500" autocomplete="off">
+<button class="primary">Localizar no mapa</button>
+</form>
+<div id="status" role="status"></div>
+<div id="results"></div>
+<footer>Fonte dos traçados: <a href="https://dadosabertos.sp.gov.br/dataset/sistema-rodoviario-estadual" target="_blank" rel="noopener">DER-SP · Sistema Rodoviário Estadual</a></footer>
+</section>
+<section class="map-panel" aria-label="Mapa da malha rodoviária">
+<div id="map"></div>
+<div class="legend"><span></span> Malha CGR.02</div>
+</section>
+</main>
+</body>
+</html>
+
+
