@@ -112,7 +112,16 @@ document.querySelector('form').addEventListener('submit', event => {
     link.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(coords);
     link.target = '_blank';
     link.rel = 'noopener';
-    card.append(title,town,position,link);
+    const pdf = document.createElement('button');
+    pdf.type = 'button';
+    pdf.className = 'pdf';
+    pdf.textContent = 'Salvar ponto em PDF';
+    pdf.addEventListener('click', () => {
+      document.querySelector('.print-target')?.classList.remove('print-target');
+      card.classList.add('print-target');
+      window.print();
+    });
+    card.append(title,town,position,link,pdf);
     if (distinct.length > 1) {
       const show = document.createElement('button');
       show.type = 'button';
@@ -141,4 +150,3 @@ install.addEventListener('click', async () => {
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch(error => console.warn(error));
 }
-

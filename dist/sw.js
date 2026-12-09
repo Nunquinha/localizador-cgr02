@@ -1,5 +1,5 @@
-const name = 'cgr02-v1';
-const files = ['./','./index.html','./style.css','./app.js','./malha.js','./leaflet.js','./leaflet.css','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const name = 'cgr02-v2';
+const files = ['./','./index.html','./style.css','./app.js','./malha.js','./leaflet.js','./leaflet.css','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-der.jpg'];
 self.addEventListener('install', event => event.waitUntil(caches.open(name).then(cache => cache.addAll(files))));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys =>
   Promise.all(keys.filter(key => key.startsWith('cgr02-') && key !== name).map(key => caches.delete(key)))
@@ -13,4 +13,3 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(event.request).then(response => { if (response.ok) { const copy = response.clone(); event.waitUntil(caches.open(name).then(cache => cache.put(event.request, copy))); } return response; }).catch(() => caches.match(event.request)));
   }
 });
-
