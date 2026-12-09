@@ -5,6 +5,11 @@ for (const segment of malha) {
 }
 const road = document.querySelector('#road');
 const km = document.querySelector('#km');
+const kmEnd = document.querySelector('#km-end');
+const form = document.querySelector('#search');
+const stretchResult = document.querySelector('#stretch-result');
+let rangeMode = false;
+let nextRangeField = km;
 const status = document.querySelector('#status');
 const results = document.querySelector('#results');
 const saved = document.querySelector('#saved');
@@ -54,23 +59,48 @@ const network = L.polyline(malha.flatMap(segment => coordinates(segment.lines)),
 map.fitBounds(network.getBounds(), {padding:[20,20]});
 const roadLayer = L.featureGroup().addTo(map);
 const kmLayer = L.layerGroup().addTo(map);
+const rangeLayer = L.featureGroup().addTo(map);
 const markers = L.featureGroup().addTo(map);
-function locate(segment, target) {
+function geometry(segment) {
   const lines = coordinates(segment.lines);
-  const edges = lines.flatMap(line => line.slice(1).map((point,index) => {
+  let meters = 0;
+  const edges = lines.flatMap((line, part) => line.slice(1).map((point,index) => {
     const previous = line[index];
-    return {previous, point, meters:map.distance(previous, point)};
-  })).filter(edge => edge.meters > 0);
+    const length = map.distance(previous,point);
+    const edge = {previous, point, length, part, start:meters};
+    meters += length;
+    return edge;
+  })).filter(edge => edge.length > 0);
+  return {lines, edges, meters};
+}
+function along(segment, target, meters) {
+  return segment.start === segment.finish ? 0 : meters * (target-segment.start)/(segment.finish-segment.start);
+}
+function interpolate(edge, distance) {
+  const fraction = (distance-edge.start)/edge.length;
+  return edge.previous.map((value,index) => value+(edge.point[index]-value)*fraction);
+}
+function locate(segment, target) {
+  const {lines, edges, meters} = geometry(segment);
   if (!edges.length) return lines[0][0];
-  const total = edges.reduce((sum, edge) => sum + edge.meters, 0);
-  let remaining = total * (segment.start === segment.finish ? 0 : (target-segment.start)/(segment.finish-segment.start));
-  for (const {previous, point, meters} of edges) {
-    if (remaining <= meters) {
-      return previous.map((value,index) => value + (point[index]-value) * remaining / meters);
-    }
-    remaining -= meters;
+  const distance = along(segment,target,meters);
+  const edge = edges.find(entry => distance <= entry.start+entry.length);
+  return edge ? interpolate(edge,distance) : edges.at(-1).point;
+}
+function clip(segment, from, to) {
+  const {edges, meters} = geometry(segment);
+  const distances = [along(segment,from,meters),along(segment,to,meters)];
+  const min = Math.min(...distances);
+  const max = Math.max(...distances);
+  const parts = new Map();
+  for (const edge of edges) {
+    const start = Math.max(min,edge.start);
+    const end = Math.min(max,edge.start+edge.length);
+    if (end <= start) continue;
+    if (!parts.has(edge.part)) parts.set(edge.part,[interpolate(edge,start)]);
+    parts.get(edge.part).push(interpolate(edge,end));
   }
-  return edges.at(-1).point;
+  return [...parts.values()];
 }
 function revealMap() {
   if (window.matchMedia('(max-width: 750px)').matches) mapPanel.scrollIntoView({block:'start'});
@@ -80,7 +110,9 @@ function focusPoint(point) {
   revealMap();
 }
 document.querySelector('#show-all').addEventListener('click', () => {
-  if (points.size) map.fitBounds(markers.getBounds(), {padding:[38,38], maxZoom:15});
+  const bounds = markers.getBounds();
+  if (rangeLayer.getLayers().length) bounds.extend(rangeLayer.getBounds());
+  if (bounds.isValid()) map.fitBounds(bounds, {padding:[38,38], maxZoom:15});
   revealMap();
 });
 function containsKm(segment, value) {
@@ -110,6 +142,18 @@ function renderKmMarkers() {
         zIndexOffset:-100
       }).addTo(kmLayer);
       marker.on('click', () => {
+        if (rangeMode) {
+          if (!km.value.trim()) nextRangeField = km;
+          nextRangeField.value = String(value);
+          if (nextRangeField === km) {
+            nextRangeField = kmEnd;
+            mapHint.textContent = 'Toque em outro marco para definir o km final.';
+          } else {
+            nextRangeField = km;
+            form.requestSubmit();
+          }
+          return;
+        }
         km.value = String(value);
         addPoints(activeRoad,value);
       });
@@ -124,7 +168,7 @@ function updateRoad(name) {
   kmLayer.clearLayers();
   coverage.replaceChildren();
   mapTitle.textContent = name || 'Malha CGR.02';
-  mapHint.textContent = name ? 'Toque em um marco de km para adicionar um ponto.' : 'Selecione uma rodovia para ver os quilômetros.';
+  updateMapHint();
   network.setStyle({opacity:name ? .22 : .7});
   if (!name) return;
   const segments = roads.get(name);
@@ -158,8 +202,76 @@ road.addEventListener('input', () => {
   status.textContent = '';
   updateRoad(resolveRoad(road.value));
 });
-km.addEventListener('input', () => { status.textContent = ''; });
-document.querySelector('form').addEventListener('submit', event => {
+function updateMapHint() {
+  mapHint.textContent = activeRoad
+    ? (rangeMode ? 'Toque nos marcos inicial e final.' : 'Toque em um marco para adicionar um ponto.')
+    : 'Selecione uma rodovia para ver os quilômetros.';
+}
+for (const [button, isRange] of [
+  [document.querySelector('#mode-point'),false],
+  [document.querySelector('#mode-range'),true]
+]) {
+  button.addEventListener('click', () => {
+    rangeMode = isRange;
+    nextRangeField = km;
+    document.querySelector('#mode-point').setAttribute('aria-pressed', String(!isRange));
+    document.querySelector('#mode-range').setAttribute('aria-pressed', String(isRange));
+    document.querySelector('#end-field').hidden = !isRange;
+    kmEnd.required = isRange;
+    document.querySelector('#km-label').textContent = isRange ? 'Km inicial' : 'Quilômetro';
+    document.querySelector('#submit-search').textContent = isRange ? 'Traçar trecho no mapa' : 'Adicionar ponto';
+    status.textContent = '';
+    updateMapHint();
+  });
+}
+document.querySelector('#clear-stretch').addEventListener('click', () => {
+  rangeLayer.clearLayers();
+  stretchResult.hidden = true;
+  status.textContent = 'Trecho removido.';
+});
+for (const field of [km,kmEnd]) field.addEventListener('input', () => { status.textContent = ''; });
+function showRange(name, first, last) {
+  if (first >= last) {
+    status.textContent = 'O km final precisa ser maior que o inicial.';
+    kmEnd.focus();
+    return;
+  }
+  const hits = roads.get(name).map(segment => ({
+    segment,
+    start:Math.max(first,Math.min(segment.start,segment.finish)),
+    end:Math.min(last,Math.max(segment.start,segment.finish))
+  })).filter(hit => hit.end > hit.start).sort((a,b)=>a.start-b.start);
+  const lines = hits.flatMap(hit => clip(hit.segment,hit.start,hit.end));
+  if (!lines.length) {
+    status.textContent = 'Esse intervalo não contém trechos cadastrados na CGR.02.';
+    return;
+  }
+  let coveredEnd = first;
+  let missing = false;
+  for (const hit of hits) {
+    missing ||= hit.start > coveredEnd + .000001;
+    coveredEnd = Math.max(coveredEnd,hit.end);
+  }
+  missing ||= coveredEnd < last - .000001;
+  rangeLayer.clearLayers();
+  L.polyline(lines,{color:'#482c12',weight:11,opacity:.9,interactive:false}).addTo(rangeLayer);
+  L.polyline(lines,{color:'#ffca57',weight:7,interactive:false}).addTo(rangeLayer);
+  for (const [value,label] of [[first,'Início'],[last,'Fim']]) {
+    const match = roads.get(name).find(segment => containsKm(segment,value));
+    if (!match) continue;
+    L.marker(locate(match,value),{
+      icon:L.divIcon({className:'range-marker',html:label,iconSize:[44,24],iconAnchor:[22,12]}),
+      title:label+' · km '+number.format(value), zIndexOffset:400
+    }).addTo(rangeLayer);
+  }
+  document.querySelector('#stretch-title').textContent = name + ' · km ' + number.format(first) + ' a ' + number.format(last);
+  document.querySelector('#stretch-detail').textContent = missing ? 'Cobertura parcial na base oficial' : 'Trecho destacado no mapa';
+  stretchResult.hidden = false;
+  status.textContent = missing ? 'Há partes desse intervalo sem traçado cadastrado. O mapa destaca apenas os trechos disponíveis.' : 'Trecho destacado.';
+  map.fitBounds(rangeLayer.getBounds(), {padding:[32,32],maxZoom:16});
+  revealMap();
+}
+form.addEventListener('submit', event => {
   event.preventDefault();
   status.textContent = '';
   const input = km.value.trim();
@@ -177,6 +289,17 @@ document.querySelector('form').addEventListener('submit', event => {
   road.value = name;
   const target = Number(input.replace(',','.'));
   updateRoad(name);
+  if (rangeMode) {
+    const end = kmEnd.value.trim();
+    if (!/^\d+(?:[.,]\d{1,3})?$/.test(end)) {
+      status.textContent = 'Informe um km final válido.';
+      kmEnd.focus();
+      return;
+    }
+    showRange(name,target,Number(end.replace(',','.')));
+    updateMapHint();
+    return;
+  }
   addPoints(name,target);
 });
 function addPoints(name,target) {

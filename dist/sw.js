@@ -1,4 +1,4 @@
-const name = 'cgr02-v4';
+const name = 'cgr02-v5';
 const files = ['./','./index.html','./style.css','./app.js','./malha.js','./leaflet.js','./leaflet.css','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-der.jpg','./pdf.js','./jspdf.umd.min.js'];
 self.addEventListener('install', event => event.waitUntil(caches.open(name).then(cache => cache.addAll(files))));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys =>
