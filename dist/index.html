@@ -9,12 +9,12 @@
 <link rel="icon" href="./der-verde-192.png">
 <link rel="apple-touch-icon" href="./der-verde-192.png">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./style.css?v=painel-cgr02">
+<link rel="stylesheet" href="./style.css?v=intervalos-cgr02">
 <script src="./leaflet.js" defer></script>
 <script src="./malha.js?v=geo-cgr02" defer></script>
 <script src="./jspdf.umd.min.js" defer></script>
 <script src="./pdf.js?v=geo-cgr02" defer></script>
-<script src="./app.js?v=painel-cgr02" defer></script>
+<script src="./app.js?v=intervalos-cgr02" defer></script>
 </head>
 <body>
 <header><img class="brand-logo" src="./logo-der.jpg" alt="DER-SP" width="62" height="42"><div><strong>CGR.02</strong><small>Regional de Itapetininga</small></div><button id="install" hidden>Instalar app</button></header>
@@ -38,7 +38,7 @@
 </div>
 <label for="road">Rodovia</label>
 <input id="road" required list="road-list" placeholder="Ex.: SP 097" autocomplete="off"><datalist id="road-list"></datalist>
-<div id="coverage" class="hint"></div>
+<div id="coverage" class="hint" aria-live="polite"></div>
 <div class="km-fields">
 <div><label for="km" id="km-label">Quilômetro</label>
 <input id="km" aria-describedby="coverage" required inputmode="decimal" placeholder="Ex.: 12,500" autocomplete="off"></div>

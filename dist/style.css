@@ -17,9 +17,6 @@ main{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:18
 .km-marker,.saved-marker{display:grid;place-items:center;white-space:nowrap;font-weight:800}
 .km-marker{border:1px solid #287854;border-radius:5px;background:#fff;color:#11442f;font-size:12px;box-shadow:0 1px 4px #142c2440}
 .saved-marker{border:2px solid white;border-radius:50%;background:#ffe18b;color:#3a2b0c;font-size:14px;box-shadow:0 1px 6px #142c2460}
-#coverage details{padding-top:2px}
-#coverage summary{cursor:pointer;font-weight:650}
-#coverage ul{padding-left:20px;margin:6px 0 0}
 .saved-heading{margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .saved-heading h2{margin:0;font-size:1.12rem}
 .saved-heading button{background:#e9f2eb}
@@ -59,3 +56,7 @@ main{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:18
 .panel-recolhido .panel-heading h1{font-size:1.4rem;letter-spacing:-.025em}
 .panel-recolhido .map-panel{height:calc(100dvh - 172px);min-height:385px}
 .panel-recolhido .back-to-search{display:inline-block;margin-top:5px;font-size:.84rem;color:var(--green)}
+#coverage:not(:empty){border:1px solid #b8d4c1;border-left:4px solid #26704f;border-radius:10px;background:#edf6ef;padding:10px 12px;margin:10px 0 18px;color:#153d2e}
+#coverage .coverage-title{display:block;font-size:.88rem;line-height:1.3}
+#coverage ul{display:grid;gap:5px;margin:7px 0 0;padding:0;list-style:none}
+#coverage li{padding:3px 6px;border-radius:5px;background:#fff9;font-weight:750;font-size:1.02rem;line-height:1.35;font-variant-numeric:tabular-nums}

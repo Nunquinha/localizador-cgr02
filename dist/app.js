@@ -193,19 +193,16 @@ function updateRoad(name) {
     if (previous && start <= previous[1]) previous[1] = Math.max(end,previous[1]);
     else ranges.push([start,end]);
   }
-  const details = document.createElement('details');
-  const summary = document.createElement('summary');
-  summary.textContent = 'Km cadastrados · ' + ranges.length + (ranges.length === 1 ? ' intervalo' : ' intervalos');
-  details.append(summary);
+  const title = document.createElement('strong');
+  title.className = 'coverage-title';
+  title.textContent = 'Sob conservação da CGR.02';
   const list = document.createElement('ul');
   for (const [start,end] of ranges) {
     const item = document.createElement('li');
     item.textContent = 'km ' + number.format(start) + ' a ' + number.format(end);
     list.append(item);
   }
-  details.append(list);
-  details.open = ranges.length <= 3;
-  coverage.append(details);
+  coverage.append(title,list);
   const lines = segments.filter(segment => !traçadoPendente(segment)).flatMap(segment => coordinates(segment.lines));
   L.polyline(lines, {color:'#fff',weight:8,opacity:.9,interactive:false}).addTo(roadLayer);
   L.polyline(lines, {color:'#18915e',weight:5,interactive:false}).addTo(roadLayer);
