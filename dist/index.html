@@ -22,22 +22,25 @@
 <section class="panel" aria-labelledby="title">
 <p class="eyebrow">MALHA RODOVIÁRIA</p>
 <h1 id="title">Localizador rodoviário</h1>
-<p class="intro">Busque por rodovia e km.</p>
+<p class="intro">Selecione a rodovia e adicione os pontos que quer localizar.</p>
 <form>
 <label for="road">Rodovia</label>
 <input id="road" required list="road-list" placeholder="Ex.: SP 097" autocomplete="off"><datalist id="road-list"></datalist>
-<p id="coverage" class="hint"></p>
+<div id="coverage" class="hint"></div>
 <label for="km">Quilômetro</label>
-<input id="km" required inputmode="decimal" placeholder="Ex.: 12,500" autocomplete="off">
-<button class="primary">Localizar no mapa</button>
+<input id="km" aria-describedby="coverage" required inputmode="decimal" placeholder="Ex.: 12,500" autocomplete="off">
+<button class="primary">Adicionar ponto</button>
 </form>
 <div id="status" role="status"></div>
-<div id="results"></div>
+<section id="saved" hidden aria-labelledby="saved-title"><div class="saved-heading"><h2 id="saved-title">Pontos no mapa</h2><button type="button" id="show-all">Ver todos</button></div><div id="results"></div></section>
 <footer>Fonte dos traçados: <a href="https://dadosabertos.sp.gov.br/dataset/sistema-rodoviario-estadual" target="_blank" rel="noopener">DER-SP · Sistema Rodoviário Estadual</a><small class="credit">Desenvolvido por Vinicius Vaz Vieira</small></footer>
 </section>
 <section class="map-panel" aria-label="Mapa da malha rodoviária">
+<div class="map-toolbar">
+<div><strong id="map-title">Malha CGR.02</strong><small id="map-hint">Selecione uma rodovia para ver os quilômetros.</small></div>
+<div class="map-modes" role="group" aria-label="Tipo de mapa"><button id="street" type="button" aria-pressed="true">Mapa</button><button id="satellite" type="button" aria-pressed="false">Satélite</button></div>
+</div>
 <div id="map"></div>
-<div class="legend"><span></span> Malha CGR.02</div>
 </section>
 </main>
 </body>
