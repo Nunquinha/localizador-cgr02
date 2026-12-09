@@ -1,5 +1,6 @@
+const derSegments = malha.filter(segment => segment.admin === 'DER');
 const roads = new Map();
-for (const segment of malha) {
+for (const segment of derSegments) {
   if (!roads.has(segment.road)) roads.set(segment.road, []);
   roads.get(segment.road).push(segment);
 }
@@ -53,7 +54,7 @@ for (const [button, layer, otherButton, otherLayer] of [
   });
 }
 const coordinates = lines => lines.map(line => line.map(([lon,lat]) => [lat,lon]));
-const network = L.polyline(malha.flatMap(segment => coordinates(segment.lines)), {
+const network = L.polyline(derSegments.flatMap(segment => coordinates(segment.lines)), {
   color:'#237a57', weight:2, opacity:.7, interactive:false
 }).addTo(map);
 map.fitBounds(network.getBounds(), {padding:[20,20]});
@@ -282,7 +283,7 @@ form.addEventListener('submit', event => {
   }
   const name = resolveRoad(road.value);
   if (!roads.has(name)) {
-    status.textContent = 'Rodovia não encontrada na CGR.02. Confira o código.';
+    status.textContent = 'Rodovia sem trecho do DER cadastrado na CGR.02.';
     road.focus();
     return;
   }
@@ -305,7 +306,7 @@ form.addEventListener('submit', event => {
 function addPoints(name,target) {
   const matches = roads.get(name).filter(segment => containsKm(segment,target));
   if (!matches.length) {
-    status.textContent = 'Esse km não consta nos trechos cadastrados desta rodovia na CGR.02.';
+    status.textContent = 'Esse km não consta nos trechos do DER cadastrados na CGR.02.';
     return;
   }
   const distinct = [];
