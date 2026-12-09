@@ -1,4 +1,4 @@
-const name = 'cgr02-v6';
+const name = 'cgr02-v7';
 const files = [
   './','./index.html','./style.css','./app.js?v=der-cgr02','./malha.js?v=der-cgr02',
   './leaflet.js','./leaflet.css','./manifest.webmanifest','./icon-192.png','./icon-512.png',

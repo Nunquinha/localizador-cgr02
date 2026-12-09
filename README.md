@@ -1,4 +1,4 @@
-# Localizador Rodoviário CGR.02
+# Malha CGR.02
 
 Pesquise uma rodovia e um km para localizar o ponto no mapa e abrir suas coordenadas no Google Maps. O ponto do km é estimado pela distância ao longo da geometria oficial entre o km inicial e o final do trecho.
 
