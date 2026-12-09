@@ -9,3 +9,7 @@ Os traçados são derivados do [Sistema Rodoviário Estadual do DER-SP](https://
 No GitHub, configure **Settings → Pages → Source → GitHub Actions**. O fluxo **Atualizar malha e publicar app** consulta a fonte diariamente e registra e publica as mudanças detectadas. Use **Actions → Atualizar malha e publicar app → Run workflow** para atualizar manualmente. Se a consulta ou a extração falhar, o fluxo para antes de substituir a base.
 
 Para abrir localmente, acesse `dist/index.html`. A instalação do app requer que ele seja servido via HTTPS (ou localhost).
+
+## Precisão das coordenadas
+
+A busca prioriza as coordenadas cadastradas no [Power BI da CGR.02](https://app.powerbi.com/view?r=eyJrIjoiOGExNjRiOTAtZjNmZS00MmZjLWFlN2YtN2ExMWZjZTk4ZmMyIiwidCI6IjQzMWIyM2NjLThiMzQtNGQ4Zi05MDdjLTIxMzI4YmI3MjEwMiJ9) para os km 0 a 19 da SPA 294/250. Os demais resultados são estimados no traçado e identificados como tal. Trechos com divergência superior a 500 m e a 25% da extensão ou com erro conhecido só permitem pinos cadastrados. As correções da SP 141, SP 249 e SP 250 usam o encaixe dos extremos dos segmentos adjacentes.

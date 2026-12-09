@@ -1,5 +1,5 @@
 'use strict';
-globalThis.criarPdfDoPonto = function ({road, km, town, admin, coords, url}, logo, date = new Date()) {
+globalThis.criarPdfDoPonto = function ({road, km, town, admin, coords, url, confirmed}, logo, date = new Date()) {
   const {jsPDF} = globalThis.jspdf;
   const pdf = new jsPDF({unit:'mm', format:'a4'});
   const dark = '#253d32', muted = '#51675d';
@@ -21,14 +21,14 @@ globalThis.criarPdfDoPonto = function ({road, km, town, admin, coords, url}, log
   pdf.setTextColor(dark).setFont('helvetica','bold').setFontSize(16);
   pdf.text(road+' · km '+km,margin+4,61);
   let y=77;
-  for (const [label,value] of [['Município',town],['Administração',admin],['Coordenadas estimadas',coords]]) {
+  for (const [label,value] of [['Município',town],['Administração',admin],[confirmed ? 'Coordenadas cadastradas' : 'Coordenadas estimadas',coords]]) {
     pdf.setFillColor(y===87?'#ffffff':'#f4f7f4').rect(margin,y,180,10,'F');
     pdf.setFont('helvetica','bold').setFontSize(9).text(label,margin+4,y+6.3);
     pdf.setFont('helvetica','normal').text(value || 'Sem indicação na base',margin+58,y+6.3);
     y+=10;
   }
   pdf.setTextColor(muted).setFontSize(9);
-  pdf.text('Ponto estimado ao longo do traçado entre os quilômetros cadastrados pelo DER-SP.',margin,y+10);
+  pdf.text(confirmed ? 'Coordenada do cadastro Malha Detalhada da CGR.02.' : 'Ponto estimado ao longo do traçado entre os quilômetros cadastrados pelo DER-SP.',margin,y+10);
   pdf.setTextColor('#1c6a49').setFont('helvetica','bold').textWithLink('Abrir localização no Google Maps',margin,y+19,{url});
   pdf.setDrawColor('#d7e1da').setLineWidth(.25).line(margin,282,right,282);
   pdf.setTextColor(muted).setFont('helvetica','normal').setFontSize(8);

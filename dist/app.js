@@ -1,3 +1,13 @@
+const caboclos = [
+  [-24.40058,-48.64534], [-24.39891,-48.63861], [-24.39285,-48.63187], [-24.39085,-48.62987],
+  [-24.39921,-48.62121], [-24.39814,-48.61497], [-24.39896,-48.60818], [-24.40101,-48.60081],
+  [-24.40387,-48.59420], [-24.40732,-48.58807], [-24.40719,-48.58176], [-24.40917,-48.57589],
+  [-24.40977,-48.57285], [-24.41696,-48.57114], [-24.42346,-48.57677], [-24.43065,-48.58255],
+  [-24.43731,-48.58936], [-24.44300,-48.59517], [-24.44174,-48.60124], [-24.44188,-48.60840]
+];
+const cadastrado = (road, km) => road === 'SPA 294/250' ? caboclos[km] : undefined;
+const traçadoPendente = segment => segment.localizacaoPendente || segment.id === '250SPA8009';
+
 const derSegments = malha.filter(segment => segment.admin === 'DER');
 const roads = new Map();
 for (const segment of derSegments) {
@@ -54,7 +64,7 @@ for (const [button, layer, otherButton, otherLayer] of [
   });
 }
 const coordinates = lines => lines.map(line => line.map(([lon,lat]) => [lat,lon]));
-const network = L.polyline(derSegments.flatMap(segment => coordinates(segment.lines)), {
+const network = L.polyline(derSegments.filter(segment => !traçadoPendente(segment)).flatMap(segment => coordinates(segment.lines)), {
   color:'#237a57', weight:2, opacity:.7, interactive:false
 }).addTo(map);
 map.fitBounds(network.getBounds(), {padding:[20,20]});
@@ -82,6 +92,9 @@ function interpolate(edge, distance) {
   return edge.previous.map((value,index) => value+(edge.point[index]-value)*fraction);
 }
 function locate(segment, target) {
+  const known = cadastrado(segment.road,target);
+  if (known) return known;
+  if (traçadoPendente(segment)) return null;
   const {lines, edges, meters} = geometry(segment);
   if (!edges.length) return lines[0][0];
   const distance = along(segment,target,meters);
@@ -131,7 +144,7 @@ function renderKmMarkers() {
     const max = Math.max(segment.start,segment.finish);
     for (let value = Math.ceil(min / step) * step; value <= max; value += step) {
       const point = locate(segment,value);
-      if (!bounds.contains(point)) continue;
+      if (!point || !bounds.contains(point)) continue;
       const pixel = map.latLngToContainerPoint(point);
       if (shown.some(previous => Math.abs(previous.x-pixel.x)<57 && Math.abs(previous.y-pixel.y)<25)) continue;
       shown.push(pixel);
@@ -193,10 +206,10 @@ function updateRoad(name) {
   details.append(list);
   details.open = ranges.length <= 3;
   coverage.append(details);
-  const lines = segments.flatMap(segment => coordinates(segment.lines));
+  const lines = segments.filter(segment => !traçadoPendente(segment)).flatMap(segment => coordinates(segment.lines));
   L.polyline(lines, {color:'#fff',weight:8,opacity:.9,interactive:false}).addTo(roadLayer);
   L.polyline(lines, {color:'#18915e',weight:5,interactive:false}).addTo(roadLayer);
-  map.fitBounds(roadLayer.getBounds(), {padding:[24,24],maxZoom:15});
+  if (roadLayer.getBounds().isValid()) map.fitBounds(roadLayer.getBounds(), {padding:[24,24],maxZoom:15});
   renderKmMarkers();
 }
 road.addEventListener('input', () => {
@@ -241,10 +254,10 @@ function showRange(name, first, last) {
     segment,
     start:Math.max(first,Math.min(segment.start,segment.finish)),
     end:Math.min(last,Math.max(segment.start,segment.finish))
-  })).filter(hit => hit.end > hit.start).sort((a,b)=>a.start-b.start);
+  })).filter(hit => hit.end > hit.start && !traçadoPendente(hit.segment)).sort((a,b)=>a.start-b.start);
   const lines = hits.flatMap(hit => clip(hit.segment,hit.start,hit.end));
   if (!lines.length) {
-    status.textContent = 'Esse intervalo não contém trechos cadastrados na CGR.02.';
+    status.textContent = 'Esse intervalo não tem traçado disponível para localizar no mapa.';
     return;
   }
   let coveredEnd = first;
@@ -259,8 +272,9 @@ function showRange(name, first, last) {
   L.polyline(lines,{color:'#ffca57',weight:7,interactive:false}).addTo(rangeLayer);
   for (const [value,label] of [[first,'Início'],[last,'Fim']]) {
     const match = roads.get(name).find(segment => containsKm(segment,value));
-    if (!match) continue;
-    L.marker(locate(match,value),{
+    const point = match && locate(match,value);
+    if (!point) continue;
+    L.marker(point,{
       icon:L.divIcon({className:'range-marker',html:label,iconSize:[44,24],iconAnchor:[22,12]}),
       title:label+' · km '+number.format(value), zIndexOffset:400
     }).addTo(rangeLayer);
@@ -312,7 +326,11 @@ function addPoints(name,target) {
   const distinct = [];
   for (const segment of matches) {
     const point = locate(segment,target);
-    if (!distinct.some(entry => map.distance(entry.point,point) < 10)) distinct.push({segment,point});
+    if (point && !distinct.some(entry => map.distance(entry.point,point) < 10)) distinct.push({segment,point});
+  }
+  if (!distinct.length) {
+    status.textContent = 'Este km consta na malha, mas a coordenada precisa de confirmação. Nenhum ponto foi colocado no mapa.';
+    return;
   }
   let added = 0;
   for (const {segment,point} of distinct) {
@@ -340,7 +358,8 @@ function addPoints(name,target) {
     town.textContent = [segment.town,segment.admin].filter(Boolean).join(' · ');
     const position = document.createElement('p');
     const coords = point.map(value => value.toFixed(6)).join(',');
-    position.textContent = 'Localização estimada · ' + coords.replace(',', ', ');
+    const confirmed = Boolean(cadastrado(segment.road,target));
+    position.textContent = (confirmed ? 'Coordenada do cadastro CGR.02 · ' : 'Localização estimada · ') + coords.replace(',', ', ');
     const link = document.createElement('a');
     link.className = 'maps';
     link.textContent = 'Abrir no Google Maps';
@@ -359,7 +378,7 @@ function addPoints(name,target) {
         const logo = new Uint8Array(await response.arrayBuffer());
         const report = criarPdfDoPonto({
           road:segment.road, km:number.format(target), town:segment.town,
-          admin:segment.admin, coords:coords.replace(',', ', '), url:link.href
+          admin:segment.admin, coords:coords.replace(',', ', '), url:link.href, confirmed
         }, logo);
         report.save('CGR02-' + segment.road.replace(/[^a-z0-9]+/gi,'-') + '-km-' + number.format(target) + '.pdf');
       } catch {

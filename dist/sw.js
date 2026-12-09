@@ -1,8 +1,8 @@
-const name = 'cgr02-v7';
+const name = 'cgr02-v8';
 const files = [
-  './','./index.html','./style.css','./app.js?v=der-cgr02','./malha.js?v=der-cgr02',
-  './leaflet.js','./leaflet.css','./manifest.webmanifest','./icon-192.png','./icon-512.png',
-  './logo-der.jpg','./pdf.js','./jspdf.umd.min.js'
+  './','./index.html','./style.css','./app.js?v=geo-cgr02','./malha.js?v=geo-cgr02',
+  './leaflet.js','./leaflet.css','./manifest.webmanifest','./der-verde-192.png','./der-verde-512.png',
+  './logo-der.jpg','./pdf.js?v=geo-cgr02','./jspdf.umd.min.js'
 ];
 
 self.addEventListener('install', event => {

@@ -84,7 +84,38 @@ function recortarTraçado(lines, start, end, from, to) {
   return start > end ? clipped.map(line => line.reverse()).reverse() : clipped;
 }
 
-const records = [];
+function distancia(a, b) {
+  return Math.hypot((a[0] - b[0]) * 0.92, a[1] - b[1]) * 111195;
+}
+
+function corrigirGeometrias(segments) {
+  const byId = new Map(segments.map(segment => [segment.id, segment]));
+  for (const [beforeId, reversedId, index, nextId] of [
+    ['249SPE6611', '249SPE1897', 0, '249SPE1897'],
+    ['141SPE6804', '141SPE8205', 0, null]
+  ]) {
+    const before = byId.get(beforeId);
+    const current = byId.get(reversedId);
+    const line = current?.lines[index];
+    const end = before?.lines.at(-1)?.at(-1);
+    if (!line || !end || before.finish !== current.start) continue;
+    if (distancia(end, line[0]) < 5 || distancia(end, line.at(-1)) >= 5) continue;
+    const next = nextId ? byId.get(nextId)?.lines[index + 1] : null;
+    if (!next || distancia(line[0], next[0]) < 5) line.reverse();
+  }
+
+  // A parte longa foi cadastrada no subtrecho errado da SP 250.
+  const short = byId.get('250SPE5169');
+  const long = byId.get('250SPE0899');
+  const after = byId.get('250SPE7098');
+  const from = long?.lines.at(-1)?.at(-1);
+  const to = after?.lines[0]?.[0];
+  if (!short || !from || !to || long.finish !== after.start || short.lines.length < 2) return;
+  const matching = short.lines.findIndex(line => distancia(from, line[0]) < 5 && distancia(line.at(-1), to) < 5);
+  if (matching >= 0) long.lines.push(...short.lines.splice(matching, 1));
+}
+
+const sourceSegments = [];
 const projection = proj4('+proj=poly +lat_0=0 +lon_0=-54 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +units=m','WGS84');
 let row = dbf.readUInt16LE(8);
 for(let pos=100; pos<shp.length; row+=dbf.readUInt16LE(10)){
@@ -111,10 +142,26 @@ for(let pos=100; pos<shp.length; row+=dbf.readUInt16LE(10)){
   const start=Number(field(446,10)),finish=Number(field(456,10));
   if(!field(446,10)||!field(456,10)||!Number.isFinite(start)||!Number.isFinite(finish)||!lines.length) continue;
   const road = field(1,30);
+  sourceSegments.push({road,town:field(131,100),start,finish,admin,id:field(2635,254),lines});
+}
+corrigirGeometrias(sourceSegments);
+const records = [];
+for (const segment of sourceSegments) {
+  const {road,start,finish,lines} = segment;
   for (const [from,to] of recortePermitido(codigo(road), Math.min(start,finish), Math.max(start,finish))) {
     const clipped = recortarTraçado(lines,start,finish,from,to);
-    if (clipped.length) records.push({road,town:field(131,100),start:from,finish:to,admin,id:field(2635,254),lines:clipped});
+    if (clipped.length) records.push({...segment,start:from,finish:to,lines:clipped});
   }
 }
 if (!records.length) throw new Error('A fonte não contém trechos ativos da CGR.02 administrados pelo DER-SP.');
+// Bloqueia pinos interpolados quando a discrepância do traçado supera 500 m e 25% do intervalo.
+for (const segment of records) {
+  let metros = 0;
+  for (const line of segment.lines) {
+    for (let i = 1; i < line.length; i++) metros += distancia(line[i - 1], line[i]);
+  }
+  const intervalo = (segment.finish - segment.start) * 1000;
+  const diferenca = Math.abs(metros - intervalo);
+  if (diferenca > 500 && diferenca > intervalo * 0.25) segment.localizacaoPendente = true;
+}
 fs.writeFileSync(output,'globalThis.malha = '+JSON.stringify(records)+';\n');
