@@ -44,7 +44,10 @@ jobs:
         if: github.event_name != 'schedule' || steps.malha.outputs.alterada == 'true'
         with:
           path: dist
+          name: pages-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/deploy-pages@v4
         id: publicacao
         if: github.event_name != 'schedule' || steps.malha.outputs.alterada == 'true'
+        with:
+          artifact_name: pages-${{ github.run_id }}-${{ github.run_attempt }}
 
