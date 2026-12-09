@@ -11,4 +11,3 @@ tar -xzf "$tmp/proj4.tgz" -C "$tmp" package/dist/proj4.js
 node scripts/extract.cjs "$tmp/der" "$tmp/malha.js" "$tmp/package/dist/proj4.js"
 node --check "$tmp/malha.js"
 mv "$tmp/malha.js" dist/malha.js
-
