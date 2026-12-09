@@ -64,8 +64,12 @@ for (const [button, layer, otherButton, otherLayer] of [
   });
 }
 const coordinates = lines => lines.map(line => line.map(([lon,lat]) => [lat,lon]));
-const network = L.polyline(derSegments.filter(segment => !traçadoPendente(segment)).flatMap(segment => coordinates(segment.lines)), {
-  color:'#237a57', weight:2, opacity:.7, interactive:false
+const networkLines = derSegments.filter(segment => !traçadoPendente(segment)).flatMap(segment => coordinates(segment.lines));
+const networkOutline = L.polyline(networkLines, {
+  color:'#fff',weight:7,opacity:.92,interactive:false
+}).addTo(map);
+const network = L.polyline(networkLines, {
+  color:'#087841',weight:4,opacity:1,interactive:false
 }).addTo(map);
 map.fitBounds(network.getBounds(), {padding:[20,20]});
 const roadLayer = L.featureGroup().addTo(map);
@@ -183,7 +187,8 @@ function updateRoad(name) {
   coverage.replaceChildren();
   mapTitle.textContent = name || 'Malha CGR.02';
   updateMapHint();
-  network.setStyle({opacity:name ? .22 : .7});
+  networkOutline.setStyle({opacity:name ? .58 : .92});
+  network.setStyle({opacity:name ? .66 : 1});
   if (!name) return;
   const segments = roads.get(name);
   const intervals = segments.map(s => [Math.min(s.start,s.finish),Math.max(s.start,s.finish)]).sort((a,b)=>a[0]-b[0]);
@@ -204,8 +209,8 @@ function updateRoad(name) {
   }
   coverage.append(title,list);
   const lines = segments.filter(segment => !traçadoPendente(segment)).flatMap(segment => coordinates(segment.lines));
-  L.polyline(lines, {color:'#fff',weight:8,opacity:.9,interactive:false}).addTo(roadLayer);
-  L.polyline(lines, {color:'#18915e',weight:5,interactive:false}).addTo(roadLayer);
+  L.polyline(lines, {color:'#fff',weight:10,opacity:1,interactive:false}).addTo(roadLayer);
+  L.polyline(lines, {color:'#008347',weight:6,interactive:false}).addTo(roadLayer);
   if (roadLayer.getBounds().isValid()) map.fitBounds(roadLayer.getBounds(), {padding:[24,24],maxZoom:15});
   renderKmMarkers();
 }
@@ -417,39 +422,30 @@ function addPoints(name,target) {
     focusPoint(distinct[0].point);
   }
 }
-const panelMenu = document.querySelector('#panel-menu');
 const panelContent = document.querySelector('#panel-content');
 const panelToggle = document.querySelector('#toggle-panel');
-const panelSummary = panelMenu.querySelector('summary');
 const layout = document.querySelector('main');
 const backToSearch = document.querySelector('#back-to-search');
+const mobileLayout = window.matchMedia('(max-width: 750px)');
 
 function setPanelHidden(hidden) {
   panelContent.hidden = hidden;
   layout.classList.toggle('panel-recolhido',hidden);
-  panelToggle.textContent = hidden ? 'Mostrar painel' : 'Ocultar painel';
+  panelToggle.textContent = hidden ? 'Mostrar busca' : 'Ocultar';
   panelToggle.setAttribute('aria-expanded',String(!hidden));
   backToSearch.textContent = hidden ? 'Mostrar busca' : 'Voltar à busca';
   requestAnimationFrame(() => map.invalidateSize({pan:false}));
 }
 panelToggle.addEventListener('click', () => {
-  setPanelHidden(!panelContent.hidden);
-  panelMenu.open = false;
-  panelSummary.focus({preventScroll:true});
+  const hidden = !panelContent.hidden;
+  setPanelHidden(hidden);
+  if (hidden && mobileLayout.matches) backToSearch.focus({preventScroll:true});
 });
 backToSearch.addEventListener('click', event => {
   event.preventDefault();
   if (panelContent.hidden) setPanelHidden(false);
   km.focus({preventScroll:true});
   km.scrollIntoView({block:'center'});
-});
-document.addEventListener('click', event => {
-  if (panelMenu.open && !panelMenu.contains(event.target)) panelMenu.open = false;
-});
-panelMenu.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || !panelMenu.open) return;
-  panelMenu.open = false;
-  panelSummary.focus();
 });
 
 let installPrompt;

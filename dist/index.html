@@ -9,12 +9,12 @@
 <link rel="icon" href="./der-verde-192.png">
 <link rel="apple-touch-icon" href="./der-verde-192.png">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./style.css?v=intervalos-cgr02">
+<link rel="stylesheet" href="./style.css?v=mobile-cgr02">
 <script src="./leaflet.js" defer></script>
 <script src="./malha.js?v=geo-cgr02" defer></script>
 <script src="./jspdf.umd.min.js" defer></script>
 <script src="./pdf.js?v=geo-cgr02" defer></script>
-<script src="./app.js?v=intervalos-cgr02" defer></script>
+<script src="./app.js?v=mobile-cgr02" defer></script>
 </head>
 <body>
 <header><img class="brand-logo" src="./logo-der.jpg" alt="DER-SP" width="62" height="42"><div><strong>CGR.02</strong><small>Regional de Itapetininga</small></div><button id="install" hidden>Instalar app</button></header>
@@ -22,12 +22,7 @@
 <section class="panel" aria-labelledby="title">
 <div class="panel-heading">
 <h1 id="title">Malha CGR.02</h1>
-<details class="panel-menu" id="panel-menu">
-<summary aria-label="Opções do painel" title="Opções do painel"><span aria-hidden="true">⋯</span></summary>
-<div class="panel-menu-popover">
-<button type="button" id="toggle-panel" aria-controls="panel-content" aria-expanded="true">Ocultar painel</button>
-</div>
-</details>
+<button class="panel-toggle" type="button" id="toggle-panel" aria-controls="panel-content" aria-expanded="true">Ocultar</button>
 </div>
 <div id="panel-content">
 <p class="intro">Busque pontos ou trechos sob conservação do DER na CGR.02.</p>
