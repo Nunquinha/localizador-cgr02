@@ -14,7 +14,9 @@ for(let pos=100; pos<shp.length; row+=dbf.readUInt16LE(10)){
   const end=pos+8+shp.readInt32BE(pos+4)*2;
   const p=pos+8; pos=end;
   const field=(offset,len)=>dbf.toString('utf8',row+offset,row+offset+len).trim();
-  if(field(231,10)!=='CGR02' || field(2929,3)!=='Sim' || shp.readInt32LE(p)!==13) continue;
+  const admin = field(1004,15);
+  // O código regional também aparece em trechos municipais e concedidos.
+  if (field(231,10) !== 'CGR02' || admin !== 'DER' || field(2929,3) !== 'Sim' || shp.readInt32LE(p) !== 13) continue;
   const count=shp.readInt32LE(p+36), points=shp.readInt32LE(p+40);
   const lines=[];
   for(let j=0;j<count;j++){
@@ -30,9 +32,7 @@ for(let pos=100; pos<shp.length; row+=dbf.readUInt16LE(10)){
   }
   const start=Number(field(446,10)),finish=Number(field(456,10));
   if(!field(446,10)||!field(456,10)||!Number.isFinite(start)||!Number.isFinite(finish)||!lines.length) continue;
-  records.push({road:field(1,30),town:field(131,100),start,finish,admin:field(1004,15),id:field(2635,254),lines});
+  records.push({road:field(1,30),town:field(131,100),start,finish,admin,id:field(2635,254),lines});
 }
-if (!records.length) throw new Error('A fonte não contém trechos ativos da CGR.02.');
+if (!records.length) throw new Error('A fonte não contém trechos ativos da CGR.02 administrados pelo DER-SP.');
 fs.writeFileSync(output,'globalThis.malha = '+JSON.stringify(records)+';\n');
-
-
