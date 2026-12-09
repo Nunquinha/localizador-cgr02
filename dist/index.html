@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="./style.css">
 <script src="./leaflet.js" defer></script>
 <script src="./malha.js" defer></script>
+<script src="./jspdf.umd.min.js" defer></script>
+<script src="./pdf.js" defer></script>
 <script src="./app.js" defer></script>
 </head>
 <body>
@@ -31,7 +33,7 @@
 </form>
 <div id="status" role="status"></div>
 <div id="results"></div>
-<footer>Fonte dos traçados: <a href="https://dadosabertos.sp.gov.br/dataset/sistema-rodoviario-estadual" target="_blank" rel="noopener">DER-SP · Sistema Rodoviário Estadual</a></footer>
+<footer>Fonte dos traçados: <a href="https://dadosabertos.sp.gov.br/dataset/sistema-rodoviario-estadual" target="_blank" rel="noopener">DER-SP · Sistema Rodoviário Estadual</a><small class="credit">Desenvolvido por Vinicius Vaz Vieira</small></footer>
 </section>
 <section class="map-panel" aria-label="Mapa da malha rodoviária">
 <div id="map"></div>

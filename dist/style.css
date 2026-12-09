@@ -4,10 +4,4 @@ main{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:18
 @media(max-width:750px){main{grid-template-columns:1fr;gap:12px}.map-panel{min-height:380px}.panel{border-radius:14px}}
 .brand-logo{object-fit:contain;background:white;border-radius:8px;padding:4px 6px}
 .result .pdf{display:block;margin-top:8px;width:100%;padding:9px;text-decoration:none;border:1px solid #aebfb4;border-radius:8px;background:white}
-@media print{
-  :root,header,.panel,.result{background:white!important;color:#142c24!important}
-  header{padding:0 0 16px;border-bottom:1px solid #aaa}header small{color:#51675d}
-  main{display:block;padding:20px 0}.panel{padding:0;border:0}
-  .map-panel,form,.intro,#status,header button,.result button,.result:not(.print-target){display:none!important}
-  .result{margin-top:20px;break-inside:avoid}.maps{background:none;color:#1c6a49;text-align:left;padding:0}
-}
+.credit{display:block;margin-top:8px;font-size:.75rem;color:#596e64}

@@ -115,11 +115,23 @@ document.querySelector('form').addEventListener('submit', event => {
     const pdf = document.createElement('button');
     pdf.type = 'button';
     pdf.className = 'pdf';
-    pdf.textContent = 'Salvar ponto em PDF';
-    pdf.addEventListener('click', () => {
-      document.querySelector('.print-target')?.classList.remove('print-target');
-      card.classList.add('print-target');
-      window.print();
+    pdf.textContent = 'Baixar PDF';
+    pdf.addEventListener('click', async () => {
+      pdf.disabled = true;
+      try {
+        const response = await fetch('./logo-der.jpg');
+        if (!response.ok) throw new Error('Logo indisponível');
+        const logo = new Uint8Array(await response.arrayBuffer());
+        const report = criarPdfDoPonto({
+          road:segment.road, km:number.format(target), town:segment.town,
+          admin:segment.admin, coords:coords.replace(',', ', '), url:link.href
+        }, logo);
+        report.save('CGR02-' + segment.road.replace(/[^a-z0-9]+/gi,'-') + '-km-' + number.format(target) + '.pdf');
+      } catch {
+        status.textContent = 'Não foi possível gerar o PDF. Tente novamente.';
+      } finally {
+        pdf.disabled = false;
+      }
     });
     card.append(title,town,position,link,pdf);
     if (distinct.length > 1) {
