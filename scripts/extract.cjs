@@ -15,8 +15,9 @@ for(let pos=100; pos<shp.length; row+=dbf.readUInt16LE(10)){
   const p=pos+8; pos=end;
   const field=(offset,len)=>dbf.toString('utf8',row+offset,row+offset+len).trim();
   const admin = field(1004,15);
-  // O código regional também aparece em trechos municipais e concedidos.
-  if (field(231,10) !== 'CGR02' || admin !== 'DER' || field(2929,3) !== 'Sim' || shp.readInt32LE(p) !== 13) continue;
+  // Conservado identifica a residência responsável, inclusive nas divisas entre regionais.
+  const conservacao = field(1019,50);
+  if (admin !== 'DER' || !/^02\.\d{2}$/.test(conservacao) || field(2929,3) !== 'Sim' || shp.readInt32LE(p) !== 13) continue;
   const count=shp.readInt32LE(p+36), points=shp.readInt32LE(p+40);
   const lines=[];
   for(let j=0;j<count;j++){
