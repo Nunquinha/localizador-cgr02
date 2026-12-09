@@ -1,0 +1,50 @@
+name: Atualizar malha e publicar app
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: publicar-cgr02
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Consultar a base oficial
+        run: bash scripts/atualizar-malha.sh
+      - name: Registrar mudanças na malha
+        id: malha
+        run: |
+          if git diff --quiet -- dist/malha.js; then
+            echo "alterada=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/malha.js
+          git commit -m "Atualiza malha oficial da CGR.02"
+          git push
+          echo "alterada=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'schedule' || steps.malha.outputs.alterada == 'true'
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'schedule' || steps.malha.outputs.alterada == 'true'
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+        id: publicacao
+        if: github.event_name != 'schedule' || steps.malha.outputs.alterada == 'true'
+
