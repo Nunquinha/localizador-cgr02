@@ -1,0 +1,38 @@
+const fs = require('node:fs');
+const proj4 = require(process.argv[4]);
+const input = process.argv[2];
+const output = process.argv[3];
+const file = fs.readdirSync(input,{recursive:true}).find(name => name.toLowerCase().endsWith('.dbf'));
+if (!file) throw new Error('O arquivo DBF do DER-SP não foi encontrado.');
+const path = require('node:path').join(input,file.slice(0,-4));
+const dbf = fs.readFileSync(path+'.dbf');
+const shp = fs.readFileSync(path+'.shp');
+const records = [];
+const projection = proj4('+proj=poly +lat_0=0 +lon_0=-54 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +units=m','WGS84');
+let row = dbf.readUInt16LE(8);
+for(let pos=100; pos<shp.length; row+=dbf.readUInt16LE(10)){
+  const end=pos+8+shp.readInt32BE(pos+4)*2;
+  const p=pos+8; pos=end;
+  const field=(offset,len)=>dbf.toString('utf8',row+offset,row+offset+len).trim();
+  if(field(231,10)!=='CGR02' || field(2929,3)!=='Sim' || shp.readInt32LE(p)!==13) continue;
+  const count=shp.readInt32LE(p+36), points=shp.readInt32LE(p+40);
+  const lines=[];
+  for(let j=0;j<count;j++){
+    const first=shp.readInt32LE(p+44+j*4);
+    const last=j+1<count?shp.readInt32LE(p+48+j*4):points;
+    const line=[];
+    for(let k=first;k<last;k++){
+      const at=p+44+count*4+k*16;
+      const point=projection.forward([shp.readDoubleLE(at),shp.readDoubleLE(at+8)]);
+      line.push(point.map(n=>+n.toFixed(6)));
+    }
+    if(line.length>1) lines.push(line);
+  }
+  const start=Number(field(446,10)),finish=Number(field(456,10));
+  if(!field(446,10)||!field(456,10)||!Number.isFinite(start)||!Number.isFinite(finish)||!lines.length) continue;
+  records.push({road:field(1,30),town:field(131,100),start,finish,admin:field(1004,15),id:field(2635,254),lines});
+}
+if (!records.length) throw new Error('A fonte não contém trechos ativos da CGR.02.');
+fs.writeFileSync(output,'globalThis.malha = '+JSON.stringify(records)+';\n');
+
+
