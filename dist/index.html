@@ -9,18 +9,27 @@
 <link rel="icon" href="./der-verde-192.png">
 <link rel="apple-touch-icon" href="./der-verde-192.png">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=painel-cgr02">
 <script src="./leaflet.js" defer></script>
 <script src="./malha.js?v=geo-cgr02" defer></script>
 <script src="./jspdf.umd.min.js" defer></script>
 <script src="./pdf.js?v=geo-cgr02" defer></script>
-<script src="./app.js?v=geo-cgr02" defer></script>
+<script src="./app.js?v=painel-cgr02" defer></script>
 </head>
 <body>
 <header><img class="brand-logo" src="./logo-der.jpg" alt="DER-SP" width="62" height="42"><div><strong>CGR.02</strong><small>Regional de Itapetininga</small></div><button id="install" hidden>Instalar app</button></header>
 <main>
 <section class="panel" aria-labelledby="title">
+<div class="panel-heading">
 <h1 id="title">Malha CGR.02</h1>
+<details class="panel-menu" id="panel-menu">
+<summary aria-label="Opções do painel" title="Opções do painel"><span aria-hidden="true">⋯</span></summary>
+<div class="panel-menu-popover">
+<button type="button" id="toggle-panel" aria-controls="panel-content" aria-expanded="true">Ocultar painel</button>
+</div>
+</details>
+</div>
+<div id="panel-content">
 <p class="intro">Busque pontos ou trechos sob conservação do DER na CGR.02.</p>
 <form id="search">
 <div class="search-modes" role="group" aria-label="Modo de busca">
@@ -45,10 +54,11 @@
 </div>
 <section id="saved" hidden aria-labelledby="saved-title"><div class="saved-heading"><h2 id="saved-title">Pontos no mapa</h2><button type="button" id="show-all">Ver todos</button></div><div id="results"></div></section>
 <footer>Fonte dos traçados: <a href="https://dadosabertos.sp.gov.br/dataset/sistema-rodoviario-estadual" target="_blank" rel="noopener">DER-SP · Sistema Rodoviário Estadual</a><small class="credit">Desenvolvido por Vinicius Vaz Vieira</small></footer>
+</div>
 </section>
 <section class="map-panel" aria-label="Mapa da malha rodoviária">
 <div class="map-toolbar">
-<div><strong id="map-title">Malha CGR.02</strong><small id="map-hint">Selecione uma rodovia para ver os quilômetros.</small><a class="back-to-search" href="#km">Voltar à busca</a></div>
+<div><strong id="map-title">Malha CGR.02</strong><small id="map-hint">Selecione uma rodovia para ver os quilômetros.</small><a class="back-to-search" id="back-to-search" href="#km">Voltar à busca</a></div>
 <div class="map-modes" role="group" aria-label="Tipo de mapa"><button id="street" type="button" aria-pressed="true">Mapa</button><button id="satellite" type="button" aria-pressed="false">Satélite</button></div>
 </div>
 <div id="map"></div>

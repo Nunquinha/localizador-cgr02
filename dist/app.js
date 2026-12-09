@@ -420,6 +420,41 @@ function addPoints(name,target) {
     focusPoint(distinct[0].point);
   }
 }
+const panelMenu = document.querySelector('#panel-menu');
+const panelContent = document.querySelector('#panel-content');
+const panelToggle = document.querySelector('#toggle-panel');
+const panelSummary = panelMenu.querySelector('summary');
+const layout = document.querySelector('main');
+const backToSearch = document.querySelector('#back-to-search');
+
+function setPanelHidden(hidden) {
+  panelContent.hidden = hidden;
+  layout.classList.toggle('panel-recolhido',hidden);
+  panelToggle.textContent = hidden ? 'Mostrar painel' : 'Ocultar painel';
+  panelToggle.setAttribute('aria-expanded',String(!hidden));
+  backToSearch.textContent = hidden ? 'Mostrar busca' : 'Voltar à busca';
+  requestAnimationFrame(() => map.invalidateSize({pan:false}));
+}
+panelToggle.addEventListener('click', () => {
+  setPanelHidden(!panelContent.hidden);
+  panelMenu.open = false;
+  panelSummary.focus({preventScroll:true});
+});
+backToSearch.addEventListener('click', event => {
+  event.preventDefault();
+  if (panelContent.hidden) setPanelHidden(false);
+  km.focus({preventScroll:true});
+  km.scrollIntoView({block:'center'});
+});
+document.addEventListener('click', event => {
+  if (panelMenu.open && !panelMenu.contains(event.target)) panelMenu.open = false;
+});
+panelMenu.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !panelMenu.open) return;
+  panelMenu.open = false;
+  panelSummary.focus();
+});
+
 let installPrompt;
 const install = document.querySelector('#install');
 window.addEventListener('beforeinstallprompt', event => {

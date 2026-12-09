@@ -1,6 +1,6 @@
-const name = 'cgr02-v8';
+const name = 'cgr02-v9';
 const files = [
-  './','./index.html','./style.css','./app.js?v=geo-cgr02','./malha.js?v=geo-cgr02',
+  './','./index.html','./style.css?v=painel-cgr02','./app.js?v=painel-cgr02','./malha.js?v=geo-cgr02',
   './leaflet.js','./leaflet.css','./manifest.webmanifest','./der-verde-192.png','./der-verde-512.png',
   './logo-der.jpg','./pdf.js?v=geo-cgr02','./jspdf.umd.min.js'
 ];
